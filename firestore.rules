@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // FAQAT sizning UID'ingiz admin. UID: Authentication → Users
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == "SIZNING_UID";
+    }
+
+    // Sayt ma'lumoti va GitHub contributionlari
+    match /portfolio/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Tashrif buyuruvchilar fikrlari
+    match /messages/{id} {
+      // hamma faqat TASDIQLANGANini o'qiy oladi, admin hammasini
+      allow read: if isAdmin() || resource.data.approved == true;
+
+      // hamma yubora oladi, lekin faqat tasdiqlanmagan holda va qat'iy shaklda
+      allow create: if request.resource.data.keys().hasOnly(['name', 'role', 'text', 'approved', 'createdAt'])
+        && request.resource.data.approved == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.role is string && request.resource.data.role.size() <= 80
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 10 && request.resource.data.text.size() <= 500;
+
+      // tasdiqlash, yashirish, o'chirish — faqat admin
+      allow update, delete: if isAdmin();
+    }
+  }
+}
