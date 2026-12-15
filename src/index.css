@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-bg: #08080d;
+  --color-panel: #0e0e16;
+  --color-line: #1c1c2b;
+  --color-accent: #7c6cf0;
+  --color-accent2: #a594ff;
+  --color-ok: #3ddc97;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--color-bg);
+  color: #c9c9d6;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+::selection { background: #7c6cf055; }
+
+.grid-bg {
+  background-image:
+    linear-gradient(to right, #ffffff08 1px, transparent 1px),
+    linear-gradient(to bottom, #ffffff08 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(ellipse at 70% 30%, #000 20%, transparent 75%);
+}
+.caret::after { content: "▍"; color: var(--color-accent2); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.input {
+  width: 100%; background: #0a0a12; border: 1px solid var(--color-line);
+  border-radius: 6px; padding: 8px 10px; color: #e5e5f0; outline: none;
+}
+.input:focus { border-color: var(--color-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+@keyframes cell-in { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
+.tip-in { animation: tip-in .12s ease-out; }

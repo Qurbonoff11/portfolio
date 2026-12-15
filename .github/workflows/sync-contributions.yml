@@ -1,0 +1,34 @@
+name: Sync GitHub contributions
+
+on:
+  schedule:
+    - cron: "0 * * * *"      # har soatda
+  workflow_dispatch:          # qo'lda ishga tushirish tugmasi
+  push:
+    branches: [main]
+    paths:
+      - scripts/**
+      - .github/workflows/sync-contributions.yml
+
+concurrency:
+  group: sync-contributions
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: scripts
+        run: npm install --no-audit --no-fund
+      - name: Sync
+        working-directory: scripts
+        run: node sync-contributions.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          GH_USERNAME: ${{ secrets.GH_USERNAME }}
